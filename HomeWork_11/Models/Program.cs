@@ -1,6 +1,8 @@
 ﻿
 using System;
+using System.Reflection;
 using Program.Classes;
+using Program.Attributes;
 
 namespace Program.Models
 {
@@ -51,6 +53,26 @@ namespace Program.Models
             Console.WriteLine($"Этажность: {building1.Floors}");
             Console.WriteLine($"Количество квартир: {building1.Apartments}");
             Console.WriteLine($"Количество подъездов: {building1.Entrances}");
+
+            Console.WriteLine("\n=== Проверка пользовательского атрибута ===");
+
+            Type buildingType = typeof(Building);
+
+            DeveloperInfoAttribute? attribute =
+                buildingType.GetCustomAttribute<DeveloperInfoAttribute>();
+
+            if (attribute != null)
+            {
+                Console.WriteLine(
+                    $"Разработчик: {attribute.DeveloperName}");
+
+                Console.WriteLine(
+                    $"Организация: {attribute.OrganizationName}");
+            }
+            else
+            {
+                Console.WriteLine("Атрибут не найден.");
+            }
 
             Console.ReadLine();
         }
