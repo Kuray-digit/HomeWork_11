@@ -6,15 +6,6 @@
     <TargetFramework>net10.0</TargetFramework>
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
-    <DefineConstants>$(DefineConstants);DEBUG_ACCOUNT</DefineConstants>
   </PropertyGroup>
-
-  <ItemGroup>
-    <None Include="BankAccountLibrary.csproj" />
-  </ItemGroup>
-
-  <ItemGroup>
-    <ProjectReference Include="..\BankAccountLibrary\BankAccountLibrary.csproj" />
-  </ItemGroup>
 
 </Project>

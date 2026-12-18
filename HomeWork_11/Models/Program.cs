@@ -1,292 +1,84 @@
 ﻿
-using System;
-using System.Collections.Generic;
 using Program.Classes;
+using Program.Attributes;
+using System.Reflection;
 
 namespace Program.Models
 {
-    public class HomeWork8
+    internal class Program
     {
-        public static string LogPath = "transactions.txt";
-
         static void Main(string[] args)
         {
-            if (args.Length > 0 && !string.IsNullOrWhiteSpace(args[0]))
+            RationalNumber a = new RationalNumber(1, 2);
+            RationalNumber b = new RationalNumber(3, 4);
+
+            Console.WriteLine("Исходные дроби:");
+            Console.WriteLine($"a = {a}");
+            Console.WriteLine($"b = {b}");
+
+            Console.WriteLine("\nАрифметические операции:");
+            Console.WriteLine($"a + b = {a + b}");
+            Console.WriteLine($"a - b = {a - b}");
+            Console.WriteLine($"a * b = {a * b}");
+            Console.WriteLine($"a / b = {a / b}");
+            Console.WriteLine($"a % b = {a % b}");
+
+            Console.WriteLine("\nОператоры сравнения:");
+            Console.WriteLine($"a == b: {a == b}");
+            Console.WriteLine($"a != b: {a != b}");
+            Console.WriteLine($"a < b: {a < b}");
+            Console.WriteLine($"a > b: {a > b}");
+            Console.WriteLine($"a <= b: {a <= b}");
+            Console.WriteLine($"a >= b: {a >= b}");
+
+            Console.WriteLine("\nМетод Equals:");
+            Console.WriteLine(a.Equals(b));
+
+            Console.WriteLine("\nИнкремент и декремент:");
+            RationalNumber c = new RationalNumber(1, 2);
+
+            Console.WriteLine($"c = {c}");
+            Console.WriteLine($"c++ = {++c}");
+            Console.WriteLine($"c-- = {--c}");
+
+            Console.WriteLine("\nПреобразование типов:");
+
+            RationalNumber fromInt = 5;
+            Console.WriteLine($"int -> RationalNumber: {fromInt}");
+
+            RationalNumber fromFloat = (RationalNumber)0.75f;
+            Console.WriteLine($"float -> RationalNumber: {fromFloat}");
+
+            int intValue = (int)b;
+            Console.WriteLine($"RationalNumber -> int: {intValue}");
+
+            float floatValue = b;
+            Console.WriteLine($"RationalNumber -> float: {floatValue}");
+
+            Console.WriteLine("\nСокращение дроби:");
+
+            RationalNumber d = new RationalNumber(6, 8);
+            Console.WriteLine($"6/8 = {d}");
+
+            Console.WriteLine("\nИнформация об разработчиках класса:");
+
+            object[] attributes = typeof(RationalNumber).GetCustomAttributes(
+                typeof(DeveloperInfoAttribute),
+                false
+            );
+
+            foreach (DeveloperInfoAttribute attribute in attributes)
             {
-                LogPath = args[0];
-            }
+                Console.WriteLine($"Разработчик: {attribute.DeveloperName}");
 
-            BankAccountFactory factory = new BankAccountFactory();
-
-            bool running = true;
-
-            while (running)
-            {
-                Console.WriteLine("\n========= БАНК =========");
-                Console.WriteLine("1. Создать счет");
-                Console.WriteLine("2. Показать все счета");
-                Console.WriteLine("3. Пополнить счет");
-                Console.WriteLine("4. Снять со счета");
-                Console.WriteLine("5. Перевести между счетами");
-                Console.WriteLine("6. Показать операции по счету");
-                Console.WriteLine("7. Закрыть счет");
-                Console.WriteLine("0. Выход");
-
-                Console.Write("Выберите действие: ");
-
-                string choice = Console.ReadLine() ?? "";
-
-                switch (choice)
+                if (attribute.DevelopmentDate != null)
                 {
-                    case "1":
-                        CreateAccount(factory);
-                        break;
-
-                    case "2":
-                        ShowAllAccounts(factory);
-                        break;
-
-                    case "3":
-                        DepositToAccount(factory);
-                        break;
-
-                    case "4":
-                        WithdrawFromAccount(factory);
-                        break;
-
-                    case "5":
-                        TransferBetweenAccounts(factory);
-                        break;
-
-                    case "6":
-                        ShowAccountTransactions(factory);
-                        break;
-
-                    case "7":
-                        CloseAccount(factory);
-                        break;
-
-                    case "0":
-                        running = false;
-                        break;
-
-                    default:
-                        Console.WriteLine("Неверный выбор. Попробуйте снова.");
-                        break;
+                    Console.WriteLine(
+                        $"Дата разработки: {attribute.DevelopmentDate}");
                 }
             }
 
-            foreach (BankAccount account in factory.GetAllAccounts())
-            {
-                factory.CloseAccount(account.AccountNumber);
-            }
-
-            Console.WriteLine($"Проводки сохранены в файл: {LogPath}");
-            Console.WriteLine("До свидания!");
-        }
-
-        static void CreateAccount(BankAccountFactory factory)
-        {
-            Console.Write("Введите начальный баланс: ");
-            decimal initialBalance = ReadDecimal();
-
-            Console.WriteLine("Выберите тип счета:");
-            Console.WriteLine("1 - current");
-            Console.WriteLine("2 - saving");
-            Console.Write("Ваш выбор: ");
-
-            int typeChoice = ReadInt();
-
-            BankCards type = typeChoice == 2
-                ? BankCards.saving
-                : BankCards.current;
-
-            string accountNumber =
-                factory.CreateAccount(initialBalance, type);
-
-            BankAccount? newAccount =
-                factory.GetAccount(accountNumber);
-
-            if (newAccount != null)
-            {
-                Console.Write("Введите имя держателя счета: ");
-                newAccount.AccountHolder = Console.ReadLine() ?? "";
-
-                Console.WriteLine(
-                    $"Создан счет {accountNumber}. " +
-                    $"Баланс: {newAccount.Balance}. " +
-                    $"Тип: {newAccount.AccountType}. " +
-                    $"Держатель: {newAccount.AccountHolder}.");
-
-                // Проверка метода с условным атрибутом
-                newAccount.DumpToScreen();
-            }
-        }
-
-        static void ShowAllAccounts(BankAccountFactory factory)
-        {
-            List<BankAccount> accounts = factory.GetAllAccounts();
-
-            if (accounts.Count == 0)
-            {
-                Console.WriteLine("Счетов пока нет.");
-                return;
-            }
-
-            Console.WriteLine("--- Все счета ---");
-
-            for (int i = 0; i < accounts.Count; i++)
-            {
-                Console.WriteLine($"\n[{i + 1}]");
-                accounts[i].PrintInfo();
-            }
-        }
-
-        static void DepositToAccount(BankAccountFactory factory)
-        {
-            BankAccount? account =
-                ChooseAccount(factory, "Выберите счет для пополнения");
-
-            if (account == null)
-                return;
-
-            Console.Write("Введите сумму пополнения: ");
-            decimal amount = ReadDecimal();
-
-            account.Deposit(amount);
-        }
-
-        static void WithdrawFromAccount(BankAccountFactory factory)
-        {
-            BankAccount? account =
-                ChooseAccount(factory, "Выберите счет для снятия");
-
-            if (account == null)
-                return;
-
-            Console.Write("Введите сумму снятия: ");
-            decimal amount = ReadDecimal();
-
-            account.Withdraw(amount);
-        }
-
-        static void TransferBetweenAccounts(BankAccountFactory factory)
-        {
-            if (factory.GetAllAccounts().Count < 2)
-            {
-                Console.WriteLine(
-                    "Для перевода необходимо как минимум два счета.");
-                return;
-            }
-
-            BankAccount? from =
-                ChooseAccount(factory, "Выберите счет ОТПРАВИТЕЛЯ");
-
-            if (from == null)
-                return;
-
-            BankAccount? to =
-                ChooseAccount(factory, "Выберите счет ПОЛУЧАТЕЛЯ");
-
-            if (to == null)
-                return;
-
-            Console.Write("Введите сумму перевода: ");
-            decimal amount = ReadDecimal();
-
-            from.TransferTo(to, amount);
-        }
-
-        static void ShowAccountTransactions(BankAccountFactory factory)
-        {
-            BankAccount? account =
-                ChooseAccount(factory, "Выберите счет для просмотра операций");
-
-            if (account == null)
-                return;
-
-            account.PrintTransactions();
-        }
-
-        static void CloseAccount(BankAccountFactory factory)
-        {
-            Console.Write("Введите номер счета для закрытия: ");
-            string accountNumber = Console.ReadLine() ?? "";
-
-            if (factory.CloseAccount(accountNumber))
-            {
-                Console.WriteLine($"Счет {accountNumber} закрыт.");
-            }
-            else
-            {
-                Console.WriteLine(
-                    $"Счет с номером {accountNumber} не найден.");
-            }
-        }
-
-        static BankAccount? ChooseAccount(
-            BankAccountFactory factory,
-            string prompt)
-        {
-            List<BankAccount> accounts = factory.GetAllAccounts();
-
-            if (accounts.Count == 0)
-            {
-                Console.WriteLine(
-                    "Счетов пока нет. Сначала создайте счет.");
-                return null;
-            }
-
-            Console.WriteLine($"--- {prompt} ---");
-
-            for (int i = 0; i < accounts.Count; i++)
-            {
-                Console.WriteLine($"\n[{i + 1}]");
-                accounts[i].PrintInfo();
-            }
-
-            Console.Write("Введите номер счета из списка: ");
-            int index = ReadInt();
-
-            if (index < 1 || index > accounts.Count)
-            {
-                Console.WriteLine("Ошибка: счета с таким номером нет.");
-                return null;
-            }
-
-            return accounts[index - 1];
-        }
-
-        static decimal ReadDecimal()
-        {
-            while (true)
-            {
-                string input = Console.ReadLine() ?? "";
-
-                if (decimal.TryParse(input, out decimal result))
-                {
-                    return result;
-                }
-
-                Console.Write(
-                    "Ошибка: введите корректное число. Попробуйте снова: ");
-            }
-        }
-
-        static int ReadInt()
-        {
-            while (true)
-            {
-                string input = Console.ReadLine() ?? "";
-
-                if (int.TryParse(input, out int result))
-                {
-                    return result;
-                }
-
-                Console.Write(
-                    "Ошибка: введите целое число. Попробуйте снова: ");
-            }
+            Console.ReadKey();
         }
     }
 }
