@@ -22,13 +22,26 @@ namespace Program.Classes
 
         public string AccountNumber => accountNumber;
         public decimal Balance => balance;
-
         public BankCards AccountType => accountType;
 
         public string AccountHolder
         {
             get => accountHolder;
             set => accountHolder = value;
+        }
+
+        // Индексатор для получения операции по индексу
+        public BankTransaction this[int index]
+        {
+            get
+            {
+                if (index < 0 || index >= transactions.Count)
+                {
+                    throw new ArgumentOutOfRangeException(nameof(index));
+                }
+
+                return (BankTransaction)transactions.ToArray()[index];
+            }
         }
 
         private static string GenerateAccountNumber()
@@ -153,9 +166,9 @@ namespace Program.Classes
         public void PrintInfo()
         {
             Console.WriteLine($"Номер счета: {accountNumber}");
+            Console.WriteLine($"Держатель счета: {accountHolder}");
             Console.WriteLine($"Баланс: {balance}");
             Console.WriteLine($"Тип счета: {accountType}");
-            Console.WriteLine($"Держатель счета: {accountHolder}");
             Console.WriteLine($"Количество операций: {transactions.Count}");
         }
 
