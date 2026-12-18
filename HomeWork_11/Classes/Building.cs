@@ -1,10 +1,8 @@
 
 using System;
-using Program.Attributes;
 
 namespace Program.Classes
 {
-    [DeveloperInfo("Фархад", "ХорошиеЗдания")]
     public class Building
     {
         private static int lastBuildingNumber = 0;
