@@ -3,6 +3,7 @@ using System;
 using System.Collections;
 using System.Collections.Generic;
 using System.IO;
+using System.Diagnostics;
 
 namespace Program.Classes
 {
@@ -170,6 +171,19 @@ namespace Program.Classes
             Console.WriteLine($"Баланс: {balance}");
             Console.WriteLine($"Тип счета: {accountType}");
             Console.WriteLine($"Количество операций: {transactions.Count}");
+        }
+
+        // Вывод подробной информации о банковском счете
+        [Conditional("DEBUG_ACCOUNT")]
+        public void DumpToScreen()
+        {
+            Console.WriteLine("========== ДАННЫЕ БАНКОВСКОГО СЧЁТА ==========");
+            Console.WriteLine($"Номер счета: {accountNumber}");
+            Console.WriteLine($"Держатель счета: {accountHolder}");
+            Console.WriteLine($"Баланс: {balance}");
+            Console.WriteLine($"Тип счета: {accountType}");
+            Console.WriteLine($"Количество операций: {transactions.Count}");
+            Console.WriteLine("==============================================");
         }
 
         public void PrintTransactions()

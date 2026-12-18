@@ -117,6 +117,9 @@ namespace Program.Models
                     $"Баланс: {newAccount.Balance}. " +
                     $"Тип: {newAccount.AccountType}. " +
                     $"Держатель: {newAccount.AccountHolder}.");
+
+                // Проверка метода с условным атрибутом
+                newAccount.DumpToScreen();
             }
         }
 
